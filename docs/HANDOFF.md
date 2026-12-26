@@ -26,9 +26,10 @@
 
 ## 共用測試清單與公開目錄
 
-- GitHub Repository：`https://github.com/peterkuo/de-mietminderung`（公開）
-- GitHub Pages：`https://peterkuo.github.io/de-mietminderung/`（來源：`main` / `/`）
-- 公開目錄投遞：透過 `node tools/publish-app.mjs de-mietminderung --publish --queue` 排入 `webApps` 佇列（待 `webApps` 窗口執行 `flush` 併入 `data-region="DE"` 與 `Beta` 標記）。
+- GitHub Repository：`https://github.com/peterkuo/de-mietminderung`（公開，HEAD `9c6196479d75b1736f5f4328ff0352b4a5c02540`）
+- GitHub Pages：`https://peterkuo.github.io/de-mietminderung/`（來源：`main` / `/`，已建置上線，`pages-smoke` PASS：`v001`, index/version/offline 200）
+- Local 測試清單：已執行 `catalog.mjs --add de-mietminderung "Rent Defect Notice (DE)"`（4417 背景服務未啟動，待服務啟動時自動載入）
+- 公開目錄投遞：已透過 `node tools/publish-app.mjs de-mietminderung --publish --queue` 送入 `webApps` 公開佇列（Queue ID `202`，`status: pending`，待 `webApps` 窗口執行 `flush` 併入 `data-region="DE"` 與 `Beta` 標記）。
 
 ## 本機預覽、測試與發布指令
 
