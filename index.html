@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Germany Rent Defect Notice Generator (DE) — Reference ranges for common apartment defects and formal BGB §536c Mängelanzeige in DIN 5008 format.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mängelanzeige &amp; Mietminderung (DE)">
+  <meta property="og:description" content="Reference ranges for German apartment defects (heating failure, mold, noise) plus a formal BGB §536c Mängelanzeige letter in DIN 5008 format. 100% offline.">
+  <title>Rent Defect Notice (Germany)</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appName">Rent Defect Notice (Germany)</strong>
+          <span class="region-tag" data-text="regionBadge">DE · BGB §§ 536, 536c</span>
+        </div>
+        <div class="meta-row" dir="ltr">
+          <small id="version"></small>
+          <small class="author-tag">by TaiOne</small>
+        </div>
+      </div>
+      <div class="header-controls">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div id="errorBanner" class="error-banner" role="alert" hidden>
+      <span id="errorText" data-text="errorFallback"></span>
+      <button id="errorReset" type="button" data-text="resetForm">Reset</button>
+    </div>
+
+    <div class="workspace">
+      <section class="pane calc-pane" aria-labelledby="calcHeading">
+        <div class="pane-head">
+          <h1 id="calcHeading" data-text="calcTitle">Rent Reduction Reference</h1>
+          <p class="sub" data-text="calcSub"></p>
+        </div>
+
+        <div id="defectGrid" class="defect-grid" role="radiogroup" aria-labelledby="calcHeading"></div>
+
+        <div class="inputs-row">
+          <label class="field">
+            <span data-text="warmmieteLabel">Monthly gross rent (Warmmiete)</span>
+            <div class="input-unit">
+              <input id="warmmiete" type="number" min="0" max="50000" step="50" inputmode="decimal" value="1200">
+              <span class="unit" dir="ltr">€</span>
+            </div>
+            <small class="hint" data-text="warmmieteHint"></small>
+          </label>
+          <label class="field field-compact">
+            <span data-text="daysLabel">Days affected this month</span>
+            <input id="days" type="number" min="1" max="31" step="1" inputmode="numeric" value="30">
+          </label>
+        </div>
+
+        <div id="resultCard" class="result-card">
+          <div class="result-metrics">
+            <div class="metric metric-primary">
+              <span class="metric-label" data-text="resultRangeLabel">Typical reduction range</span>
+              <output id="rangePct" dir="ltr">50 % – 100 %</output>
+            </div>
+            <div class="metric">
+              <span class="metric-label" data-text="resultMonthlyLabel">Monthly reference</span>
+              <output id="rangeMonthly" dir="ltr">600 € – 1.200 €</output>
+            </div>
+            <div class="metric">
+              <span id="dailyLabel" class="metric-label" data-text="resultDailyLabel">Prorated</span>
+              <output id="rangeProrated" dir="ltr">600 € – 1.200 €</output>
+            </div>
+          </div>
+          <div class="result-meta">
+            <div class="court-note" id="courtNote"></div>
+            <div class="deadline-pill">
+              <span data-text="deadlineLabel">Typical repair deadline</span>:
+              <strong id="recommendedDeadline" dir="ltr">3</strong>
+            </div>
+          </div>
+
+          <div class="mode-block">
+            <span class="mode-label" data-text="modeLabel">Payment clause in letter</span>
+            <div id="modeGroup" class="segmented" role="radiogroup" aria-label="Payment clause">
+              <button type="button" class="seg-btn" data-mode="vorbehalt" aria-pressed="true" data-text="modeVorbehalt">Pay under reservation</button>
+              <button type="button" class="seg-btn" data-mode="percent" aria-pressed="false" data-text="modePercent">State specific %</button>
+              <button type="button" class="seg-btn" data-mode="notice" aria-pressed="false" data-text="modeNotice">Defect notice only</button>
+            </div>
+            <div id="customPctWrap" class="custom-pct" hidden>
+              <label for="customPct" data-text="customPctLabel">Selected reduction (%)</label>
+              <div class="pct-controls">
+                <input id="customPct" type="number" min="1" max="100" step="1" inputmode="numeric" value="50">
+                <span class="pct-amount" id="customPctEuro" dir="ltr">600,00 €</span>
+              </div>
+            </div>
+            <p id="modeHint" class="mode-hint"></p>
+          </div>
+        </div>
+
+        <p class="disclaimer" data-text="disclaimer"></p>
+      </section>
+
+      <section class="pane letter-pane" aria-labelledby="letterHeading">
+        <div class="pane-head-row">
+          <h2 id="letterHeading" data-text="letterTitle">BGB § 536c Defect Notice (DIN 5008)</h2>
+          <div class="utility-actions">
+            <button id="fillExample" type="button" class="btn-ghost" data-text="fillExample">Load example</button>
+            <button id="resetForm" type="button" class="btn-ghost" data-text="resetForm">Reset</button>
+            <button id="shareBtn" type="button" class="btn-ghost" data-text="shareBtn">Share</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <fieldset class="field-group">
+            <legend data-text="senderLegend">Tenant (Sender)</legend>
+            <label class="field">
+              <span data-text="tenantNameLabel">Full name</span>
+              <input id="tenantName" type="text" autocomplete="name" placeholder="Max Mustermann">
+            </label>
+            <div class="two-col">
+              <label class="field">
+                <span data-text="tenantStreetLabel">Street &amp; house no.</span>
+                <input id="tenantStreet" type="text" autocomplete="street-address" placeholder="Musterstraße 12">
+              </label>
+              <label class="field">
+                <span data-text="tenantCityLabel">Postal code &amp; city</span>
+                <input id="tenantCity" type="text" autocomplete="postal-code" placeholder="10115 Berlin">
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend data-text="recipientLegend">Landlord / Manager</legend>
+            <label class="field">
+              <span data-text="landlordNameLabel">Name / Company</span>
+              <input id="landlordName" type="text" placeholder="Hausverwaltung Beispiel GmbH">
+            </label>
+            <div class="two-col">
+              <label class="field">
+                <span data-text="landlordStreetLabel">Street &amp; house no.</span>
+                <input id="landlordStreet" type="text" placeholder="Verwaltungsweg 8">
+              </label>
+              <label class="field">
+                <span data-text="landlordCityLabel">Postal code &amp; city</span>
+                <input id="landlordCity" type="text" placeholder="10117 Berlin">
+              </label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend data-text="defectDetailsLegend">Apartment &amp; Defect Details</legend>
+            <div class="three-col">
+              <label class="field">
+                <span data-text="unitInfoLabel">Floor / Apartment no.</span>
+                <input id="unitInfo" type="text" placeholder="3. OG links / Whg. 12">
+              </label>
+              <label class="field">
+                <span data-text="sinceDateLabel">Defect noticed on</span>
+                <input id="sinceDate" type="date">
+              </label>
+              <label class="field">
+                <span data-text="deadlineDaysLabel">Repair deadline</span>
+                <select id="deadlineDays">
+                  <option value="3" data-text="deadline3">3 days</option>
+                  <option value="7" data-text="deadline7">7 days</option>
+                  <option value="14" data-text="deadline14" selected>14 days</option>
+                  <option value="21" data-text="deadline21">21 days</option>
+                </select>
+              </label>
+            </div>
+            <label class="field">
+              <div class="label-with-action">
+                <span data-text="defectDescLabel">Defect description</span>
+                <button id="useTemplateDesc" type="button" class="link-btn" data-text="useTemplateDesc">Reset to template</button>
+              </div>
+              <textarea id="defectDesc" rows="3"></textarea>
+            </label>
+          </fieldset>
+        </div>
+
+        <div class="preview-header">
+          <strong data-text="previewTitle">Letter Preview (DIN 5008)</strong>
+          <small data-text="letterLangHint"></small>
+        </div>
+
+        <article id="letterSheet" class="din-sheet" lang="de" dir="ltr" aria-label="DIN 5008 Mängelanzeige">
+          <div class="din-return" id="dinReturn"></div>
+          <div class="din-address" id="dinRecipient"></div>
+          <div class="din-date" id="dinDate"></div>
+          <h3 class="din-subject" id="dinSubject"></h3>
+          <div class="din-body" id="dinBody"></div>
+        </article>
+
+        <div class="primary-actions">
+          <button id="copyLetter" type="button" class="btn-primary" data-text="copyLetter">Copy letter</button>
+          <button id="downloadTxt" type="button" class="btn-secondary" data-text="downloadTxt">Save .txt</button>
+          <button id="printLetter" type="button" class="btn-secondary" data-text="printLetter">Print / PDF</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <h3 data-text="helpRegionTitle">Jurisdiction: Germany only (DE)</h3>
+    <p data-text="helpRegionBody"></p>
+    <h3 data-text="helpLegalTitle">Legal Disclaimer &amp; Sources</h3>
+    <p data-text="helpLegalBody"></p>
+    <h3 data-text="helpStepsTitle">How to use</h3>
+    <p data-text="helpStep1"></p>
+    <p data-text="helpStep2"></p>
+    <p data-text="helpStep3"></p>
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="de-mietminderung.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=de-mietminderung&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastUndo" type="button" data-text="undo" hidden>Undo</button>
+  </div>
+</body>
+</html>
