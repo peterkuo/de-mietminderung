@@ -424,8 +424,9 @@ test('domain logic: BGB §536c Mängelanzeige & DIN 5008 output renders cleanly'
     Blob: class {},
     RELEASE: 'v001'
   });
+  const currentRelease = read('version.js').match(/const RELEASE = '(v\d+)';/)[1];
   assert.equal(document.documentElement.lang, 'de');
-  assert.equal(elements.get('version').textContent, 'v001 · Beta');
+  assert.equal(elements.get('version').textContent, currentRelease + ' · Beta');
   assert.equal(elements.get('rangePct').textContent, '50 % – 100 %');
   assert.match(elements.get('dinSubject').textContent, /Mängelanzeige gemäß § 536c BGB/);
   assert.match(elements.get('dinBody').textContent, /§ 814 BGB/);

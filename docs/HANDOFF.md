@@ -50,3 +50,7 @@ node ../webapp-kit/tools/stability-smoke.mjs de-mietminderung
 - 無頭 Edge 互動實測（390×844 手機視窗＋`file://offline.html`）：PASS（34 項可見控件 0 遮擋、0 水平溢位；實測 Schimmelbefall 切換、Beispiel laden、Konkrete Quote 切換、Reset＋Undo 還原、de/en 切換、Help 開關、離線單檔啟動皆正常；其中 `#useTemplateDesc` 為文字連結按鈕 `min-height: 36px`）
 - 已知限制：本機 GitHub CLI OAuth Token 未包含 `workflow` scope，故首版推送暫未納入 `.github/workflows/verify.yml`（可於日後執行 `gh auth refresh -s workflow` 後補回）；所有本機自動化驗證（`verify.mjs`、`stability-lint`、`stability-smoke`）皆已於本機完整通過。
 - 後續轉正（移除 `Beta`）待辦：通過 `PERSONA-QA.md` 5 角色黑盒驗貨，並視需要評估是否補齊 18 語系 UI。
+
+## Wave 3 CSS 回補（v002，2026-12-27）
+- 補齊全域 `[hidden] { display: none !important; }`（R105）及 `#toast:not(.show):not(:popover-open) { display: none; }`（R154），修正 `tools/verify.mjs` 寫死 `v001 · Beta` 斷言改讀 `version.js`，升版 `v001 -> v002` 並重建 `offline.html`。
+- 驗證：`node --test tools/verify.mjs` 19/19 PASS、`stability-lint` 0 error、`stability-smoke` 8/8 PASS。
