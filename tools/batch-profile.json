@@ -1,0 +1,69 @@
+{
+  "version": "1.1.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "DE-EUR-BRUTTOWARMMIETE: Strict positive EUR gross rent parser (0.01..50000.00, 2 decimal places / cents, ungrouped, unsigned)",
+      "regional": true
+    },
+    "bruttowarmmieteField": {
+      "kind": "field",
+      "basis": "Monthly Bruttowarmmiete in EUR (0.01..50000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "reductionPctField": {
+      "kind": "field",
+      "basis": "Applicable rent reduction percentage (integer 0..100)",
+      "regional": true
+    },
+    "affectedDaysField": {
+      "kind": "field",
+      "basis": "Days affected in billing month (integer 0..daysInMonth; 31 rejected when default daysInMonth=30)",
+      "regional": true
+    },
+    "daysInMonthField": {
+      "kind": "field",
+      "basis": "Calendar days in affected month (integer 28..31)",
+      "regional": true
+    },
+    "defectReportedField": {
+      "kind": "field",
+      "basis": "§ 536c BGB prompt defect notice enum (true / false)",
+      "regional": true
+    },
+    "energeticModField": {
+      "kind": "field",
+      "basis": "§ 536 Abs. 1a BGB 3-month energetic modernization exclusion enum (false / true)",
+      "regional": true
+    },
+    "zeroToOnePct": {
+      "kind": "boundary",
+      "basis": "Lower percentage boundary on €1,000 Bruttowarmmiete (30/30 days): 0% -> €0.00, 1% -> €10.00, 2% -> €20.00",
+      "regional": true
+    },
+    "zeroToOneAffectedDay": {
+      "kind": "boundary",
+      "basis": "Lower affected-day boundary on €1,000 × 20% / 30d: 0d -> €0.00, 1d -> €6.67, 2d -> €13.33",
+      "regional": true
+    }
+  }
+}

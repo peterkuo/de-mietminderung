@@ -1,266 +1,227 @@
 <!doctype html>
-<html lang="en">
+<html lang="de" data-region="DE">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Germany Rent Defect Notice Generator (DE) — Reference ranges for common apartment defects and formal BGB §536c Mängelanzeige in DIN 5008 format.">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Mietminderung Rechner Deutschland (§ 536 &amp; § 536c BGB, 2026) — Bruttowarmmiete (BGH VIII ZR 225/03), taggenaue Berechnung (28/29/30/31 Tage), Restmiete, 3-Monats-Ausschluss (§ 536 Abs. 1a) und Anzeigepflicht. 100 % offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Mängelanzeige &amp; Mietminderung (DE)">
-  <meta property="og:description" content="Reference ranges for German apartment defects (heating failure, mold, noise) plus a formal BGB §536c Mängelanzeige letter in DIN 5008 format. 100% offline.">
-  <title>Rent Defect Notice (Germany)</title>
+  <meta property="og:title" content="Mietminderung Rechner (§ 536 BGB, 2026)">
+  <meta property="og:description" content="Offline-Rechner für gesetzliche Mietminderung nach § 536 &amp; § 536c BGB auf Basis der Bruttowarmmiete mit taggenauer Abrechnung.">
+  <title>Mietminderung Rechner (§ 536 BGB, 2026)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
-  <script defer src="./versions.js"></script>
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Zum Rechner springen</a>
+  <main id="main">
     <header class="topbar">
-      <div class="brand-group">
+      <div class="brand">
         <div class="title-row">
-          <strong id="appTitle" data-text="appName">Rent Defect Notice (Germany)</strong>
-          <span class="region-tag" data-text="regionBadge">DE · BGB §§ 536, 536c</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M5.5 11.5L12 6.5l6.5 5M7.5 10.5v7h9v-7M10 14.5h4" fill="none"></path>
+          </svg>
+          <strong data-text="appName">Mietminderung 2026 (DE)</strong>
         </div>
-        <div class="meta-row" dir="ltr">
-          <small id="version"></small>
-          <small class="author-tag">by TaiOne</small>
-        </div>
+        <span class="sub" data-text="appSub">§ 536 &amp; § 536c BGB · Bruttowarmmiete · 28/29/30/31 Tage · Abs. 1a Sperre</span>
       </div>
-      <div class="header-controls">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      <div class="top-actions">
+        <label class="sr-only" for="langSelect" data-text="langLabel">Sprache</label>
+        <select id="langSelect" class="lang-select" aria-label="Sprache">
+          <option value="de" selected>DE</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="de-mietminderung-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline-Version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">Info</button>
       </div>
     </header>
 
-    <div id="errorBanner" class="error-banner" role="alert" hidden>
-      <span id="errorText" data-text="errorFallback"></span>
-      <button id="errorReset" type="button" data-text="resetForm">Reset</button>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">§ 536 BGB (Bruttowarmmiete · BGH VIII ZR 225/03) · § 536 Abs. 1a (3 Mon. energet. Mod.) · § 536c BGB (Mängelanzeige)</span>
     </div>
 
-    <div class="workspace">
-      <section class="pane calc-pane" aria-labelledby="calcHeading">
-        <div class="pane-head">
-          <h1 id="calcHeading" data-text="calcTitle">Rent Reduction Reference</h1>
-          <p class="sub" data-text="calcSub"></p>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="Mietminderung Übersicht">
+      <div class="ms-item"><span data-text="msReduction">Minderung</span><strong id="msReductionVal">200,00 €</strong></div>
+      <div class="ms-item"><span data-text="msPayable">Zu zahlen</span><strong id="msPayableVal">800,00 €</strong></div>
+      <div class="ms-item"><span data-text="msDaily">Pro Tag</span><strong id="msDailyVal">6,67 €</strong></div>
+    </section>
+
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Miete, Mangelquote &amp; Zeitraum (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Zurücksetzen</button>
         </div>
 
-        <div id="defectGrid" class="defect-grid" role="radiogroup" aria-labelledby="calcHeading"></div>
+        <div class="preset-row" role="group" aria-label="Beispiel-Szenarien">
+          <button type="button" class="chip" data-preset="mold20" data-text="presetMold20">Schimmel 20 % (30/30)</button>
+          <button type="button" class="chip" data-preset="halfMonth50" data-text="presetHalfMonth50">Halber Monat 50 % (15/30)</button>
+          <button type="button" class="chip" data-preset="heating100" data-text="presetHeating100">Heizung 100 % (31/31)</button>
+          <button type="button" class="chip" data-preset="modBar3m" data-text="presetModBar3m">Energet. Mod. ≤3 M.</button>
+        </div>
 
-        <div class="inputs-row">
-          <label class="field">
-            <span data-text="warmmieteLabel">Monthly gross rent (Warmmiete)</span>
-            <div class="input-unit">
-              <input id="warmmiete" type="number" min="0" max="50000" step="50" inputmode="decimal" value="1200">
-              <span class="unit" dir="ltr">€</span>
-            </div>
-            <small class="hint" data-text="warmmieteHint"></small>
+        <div class="fields-grid">
+          <div class="field">
+            <label for="bruttowarmmieteEur" data-text="lblRent">Bruttowarmmiete (€ / Monat)</label>
+            <input id="bruttowarmmieteEur" name="bruttowarmmieteEur" type="text" inputmode="decimal" autocomplete="off" value="1000.00">
+            <small class="hint" data-text="hintRent">Kaltmiete + Nebenkosten- &amp; Heizkostenvorauszahlung (0.01–50000.00 €, BGH VIII ZR 225/03).</small>
+          </div>
+          <div class="field">
+            <label for="reductionPct" data-text="lblPct">Minderungsquote (0–100 %)</label>
+            <input id="reductionPct" name="reductionPct" type="text" inputmode="numeric" autocomplete="off" value="20">
+            <small class="hint" data-text="hintPct">Richtwerte: Heizungsausfall 50–100 %, Schimmel 10–50 %, Warmwasser/Lärm 10–30 %, Fenster 5–20 %.</small>
+          </div>
+          <div class="field">
+            <label for="affectedDays" data-text="lblAffectedDays">Betroffene Tage (0–31)</label>
+            <input id="affectedDays" name="affectedDays" type="text" inputmode="numeric" autocomplete="off" value="30">
+            <small class="hint" data-text="hintAffectedDays">Tage im Abrechnungsmonat mit Mangel (darf Monatslänge nicht überschreiten).</small>
+          </div>
+          <div class="field field-wide">
+            <label for="daysInMonth" data-text="lblDaysInMonth">Kalendertage im Monat</label>
+            <select id="daysInMonth" name="daysInMonth">
+              <option value="28" data-text="days28">28 Tage (Februar)</option>
+              <option value="29" data-text="days29">29 Tage (Schaltjahr)</option>
+              <option value="30" data-text="days30" selected>30 Tage (Apr/Jun/Sep/Nov)</option>
+              <option value="31" data-text="days31">31 Tage (Jan/Mär/Mai/…)</option>
+            </select>
+            <small class="hint" data-text="hintDaysInMonth">Exakte Monatslänge (28, 29, 30 oder 31 Tage) für taggenaue Quotierung nach § 536 BGB.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="defectReported" data-text="lblReported">Mangel unverzüglich angezeigt (§ 536c BGB)</label>
+            <select id="defectReported" name="defectReported">
+              <option value="true" data-text="repYes" selected>Ja — gemeldet (§ 536c)</option>
+              <option value="false" data-text="repNo">Nein — nicht gemeldet</option>
+            </select>
+            <small class="hint" data-text="hintReported">Ohne rechtzeitige Mängelanzeige beim Vermieter entfällt das Minderungsrecht (§ 536c Abs. 2 BGB).</small>
+          </div>
+          <div class="field field-wide">
+            <label for="isEnergeticModernizationWithin3m" data-text="lblEnergeticMod">Energetische Modernisierung ≤ 3 Monate (§ 536 Abs. 1a)</label>
+            <select id="isEnergeticModernizationWithin3m" name="isEnergeticModernizationWithin3m">
+              <option value="false" data-text="modNo" selected>Nein (Regelfall)</option>
+              <option value="true" data-text="modYes">Ja — ≤ 3 Mon. (§ 536 1a)</option>
+            </select>
+            <small class="hint" data-text="hintEnergeticMod">Bei energetischer Modernisierung (§ 555b Nr. 1 BGB) ist die Mietminderung 3 Monate lang gesetzlich ausgeschlossen.</small>
+          </div>
+        </div>
+
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">In diesem Browser speichern</span>
           </label>
-          <label class="field field-compact">
-            <span data-text="daysLabel">Days affected this month</span>
-            <input id="days" type="number" min="1" max="31" step="1" inputmode="numeric" value="30">
-          </label>
-        </div>
-
-        <div id="resultCard" class="result-card">
-          <div class="result-metrics">
-            <div class="metric metric-primary">
-              <span class="metric-label" data-text="resultRangeLabel">Typical reduction range</span>
-              <output id="rangePct" dir="ltr">50 % – 100 %</output>
-            </div>
-            <div class="metric">
-              <span class="metric-label" data-text="resultMonthlyLabel">Monthly reference</span>
-              <output id="rangeMonthly" dir="ltr">600 € – 1.200 €</output>
-            </div>
-            <div class="metric">
-              <span id="dailyLabel" class="metric-label" data-text="resultDailyLabel">Prorated</span>
-              <output id="rangeProrated" dir="ltr">600 € – 1.200 €</output>
-            </div>
-          </div>
-          <div class="result-meta">
-            <div class="court-note" id="courtNote"></div>
-            <div class="deadline-pill">
-              <span data-text="deadlineLabel">Typical repair deadline</span>:
-              <strong id="recommendedDeadline" dir="ltr">3</strong>
-            </div>
-          </div>
-
-          <div class="mode-block">
-            <span class="mode-label" data-text="modeLabel">Payment clause in letter</span>
-            <div id="modeGroup" class="segmented" role="radiogroup" aria-label="Payment clause">
-              <button type="button" class="seg-btn" data-mode="vorbehalt" aria-pressed="true" data-text="modeVorbehalt">Pay under reservation</button>
-              <button type="button" class="seg-btn" data-mode="percent" aria-pressed="false" data-text="modePercent">State specific %</button>
-              <button type="button" class="seg-btn" data-mode="notice" aria-pressed="false" data-text="modeNotice">Defect notice only</button>
-            </div>
-            <div id="customPctWrap" class="custom-pct" hidden>
-              <label for="customPct" data-text="customPctLabel">Selected reduction (%)</label>
-              <div class="pct-controls">
-                <input id="customPct" type="number" min="1" max="100" step="1" inputmode="numeric" value="50">
-                <span class="pct-amount" id="customPctEuro" dir="ltr">600,00 €</span>
-              </div>
-            </div>
-            <p id="modeHint" class="mode-hint"></p>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Gespeicherte Daten löschen</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Löschen bestätigen?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Abbrechen</button>
           </div>
         </div>
-
-        <p class="disclaimer" data-text="disclaimer"></p>
       </section>
 
-      <section class="pane letter-pane" aria-labelledby="letterHeading">
-        <div class="pane-head-row">
-          <h2 id="letterHeading" data-text="letterTitle">BGB § 536c Defect Notice (DIN 5008)</h2>
-          <div class="utility-actions">
-            <button id="fillExample" type="button" class="btn-ghost" data-text="fillExample">Load example</button>
-            <button id="resetForm" type="button" class="btn-ghost" data-text="resetForm">Reset</button>
-            <button id="shareBtn" type="button" class="btn-ghost" data-text="shareBtn">Share</button>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">Ergebnis der Mietminderung</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Kopieren</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">CSV-Export</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Teilen</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">A4 drucken</button>
           </div>
         </div>
 
-        <div class="form-grid">
-          <fieldset class="field-group">
-            <legend data-text="senderLegend">Tenant (Sender)</legend>
-            <label class="field">
-              <span data-text="tenantNameLabel">Full name</span>
-              <input id="tenantName" type="text" autocomplete="name" placeholder="Max Mustermann">
-            </label>
-            <div class="two-col">
-              <label class="field">
-                <span data-text="tenantStreetLabel">Street &amp; house no.</span>
-                <input id="tenantStreet" type="text" autocomplete="street-address" placeholder="Musterstraße 12">
-              </label>
-              <label class="field">
-                <span data-text="tenantCityLabel">Postal code &amp; city</span>
-                <input id="tenantCity" type="text" autocomplete="postal-code" placeholder="10115 Berlin">
-              </label>
-            </div>
-          </fieldset>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
-          <fieldset class="field-group">
-            <legend data-text="recipientLegend">Landlord / Manager</legend>
-            <label class="field">
-              <span data-text="landlordNameLabel">Name / Company</span>
-              <input id="landlordName" type="text" placeholder="Hausverwaltung Beispiel GmbH">
-            </label>
-            <div class="two-col">
-              <label class="field">
-                <span data-text="landlordStreetLabel">Street &amp; house no.</span>
-                <input id="landlordStreet" type="text" placeholder="Verwaltungsweg 8">
-              </label>
-              <label class="field">
-                <span data-text="landlordCityLabel">Postal code &amp; city</span>
-                <input id="landlordCity" type="text" placeholder="10117 Berlin">
-              </label>
-            </div>
-          </fieldset>
-
-          <fieldset class="field-group">
-            <legend data-text="defectDetailsLegend">Apartment &amp; Defect Details</legend>
-            <div class="three-col">
-              <label class="field">
-                <span data-text="unitInfoLabel">Floor / Apartment no.</span>
-                <input id="unitInfo" type="text" placeholder="3. OG links / Whg. 12">
-              </label>
-              <label class="field">
-                <span data-text="sinceDateLabel">Defect noticed on</span>
-                <input id="sinceDate" type="date">
-              </label>
-              <label class="field">
-                <span data-text="deadlineDaysLabel">Repair deadline</span>
-                <select id="deadlineDays">
-                  <option value="3" data-text="deadline3">3 days</option>
-                  <option value="7" data-text="deadline7">7 days</option>
-                  <option value="14" data-text="deadline14" selected>14 days</option>
-                  <option value="21" data-text="deadline21">21 days</option>
-                </select>
-              </label>
-            </div>
-            <label class="field">
-              <div class="label-with-action">
-                <span data-text="defectDescLabel">Defect description</span>
-                <button id="useTemplateDesc" type="button" class="link-btn" data-text="useTemplateDesc">Reset to template</button>
-              </div>
-              <textarea id="defectDesc" rows="3"></textarea>
-            </label>
-          </fieldset>
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiReduction">Mietminderung (Monat)</span>
+            <strong id="kpiReductionVal" class="kpi-value">200,00 €</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiPayable">Zu zahlende Miete</span>
+            <strong id="kpiPayableVal" class="kpi-value">800,00 €</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiFullMonth">Voller Monat (100 % Tage)</span>
+            <strong id="kpiFullMonthVal" class="kpi-value">200,00 €</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiDaily">Tagesminderung</span>
+            <strong id="kpiDailyVal" class="kpi-value">6,67 €</strong>
+          </div>
         </div>
 
-        <div class="preview-header">
-          <strong data-text="previewTitle">Letter Preview (DIN 5008)</strong>
-          <small data-text="letterLangHint"></small>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Gesetzliche Berechnungsdetails (§ 536 / § 536c BGB)</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowBaseRent">Bemessungsgrundlage (Bruttowarmmiete)</dt><dd id="rowBaseRentVal">—</dd></div>
+            <div><dt data-text="rowPct">Angesetzte Minderungsquote</dt><dd id="rowPctVal">—</dd></div>
+            <div><dt data-text="rowProrata">Zeitanteil im Monat</dt><dd id="rowProrataVal">—</dd></div>
+            <div><dt data-text="rowFullMonth">Minderung bei vollem Monat</dt><dd id="rowFullMonthVal">—</dd></div>
+            <div><dt data-text="rowDaily">Minderung pro Kalendertag</dt><dd id="rowDailyVal">—</dd></div>
+            <div><dt data-text="rowEffectivePct">Effektive Monatsminderung (%)</dt><dd id="rowEffectivePctVal">—</dd></div>
+            <div><dt data-text="rowStatutoryStatus">Gesetzliche Prüfung (§ 536 / § 536c)</dt><dd id="rowStatutoryStatusVal">—</dd></div>
+            <div><dt data-text="rowPayable">Verbleibende Bruttowarmmiete</dt><dd id="rowPayableVal">—</dd></div>
+          </dl>
         </div>
 
-        <article id="letterSheet" class="din-sheet" lang="de" dir="ltr" aria-label="DIN 5008 Mängelanzeige">
-          <div class="din-return" id="dinReturn"></div>
-          <div class="din-address" id="dinRecipient"></div>
-          <div class="din-date" id="dinDate"></div>
-          <h3 class="din-subject" id="dinSubject"></h3>
-          <div class="din-body" id="dinBody"></div>
-        </article>
-
-        <div class="primary-actions">
-          <button id="copyLetter" type="button" class="btn-primary" data-text="copyLetter">Copy letter</button>
-          <button id="downloadTxt" type="button" class="btn-secondary" data-text="downloadTxt">Save .txt</button>
-          <button id="printLetter" type="button" class="btn-secondary" data-text="printLetter">Print / PDF</button>
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Zwischenablage blockiert — Text unten markieren und kopieren:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Schließen</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
         </div>
       </section>
     </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Rechtsgrundlagen (2026) &amp; Hinweise</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.gesetze-im-internet.de/bgb/__536.html" target="_blank" rel="noopener noreferrer">BMJ Gesetze im Internet — § 536 BGB (Mietminderung bei Sach- und Rechtsmängeln; Abs. 1a 3-Monats-Ausschluss)</a></li>
+        <li><a href="https://www.gesetze-im-internet.de/bgb/__536c.html" target="_blank" rel="noopener noreferrer">BMJ Gesetze im Internet — § 536c BGB (Während der Mietzeit auftretende Mängel; Anzeigepflicht des Mieters)</a></li>
+      </ul>
+    </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-    <h3 data-text="helpRegionTitle">Jurisdiction: Germany only (DE)</h3>
-    <p data-text="helpRegionBody"></p>
-    <h3 data-text="helpLegalTitle">Legal Disclaimer &amp; Sources</h3>
-    <p data-text="helpLegalBody"></p>
-    <h3 data-text="helpStepsTitle">How to use</h3>
-    <p data-text="helpStep1"></p>
-    <p data-text="helpStep2"></p>
-    <p data-text="helpStep3"></p>
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">Info</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Schließen</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Regelwerk: <code>de-bgb-536-mietminderung-2026</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="de-mietminderung.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatische Online-Updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Nach Updates suchen</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=de-mietminderung&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="toastUndo" type="button" data-text="undo" hidden>Undo</button>
-  </div>
 </body>
 </html>

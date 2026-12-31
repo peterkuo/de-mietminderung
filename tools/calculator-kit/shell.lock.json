@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "de-mietminderung",
+  "defaultLang": "de",
+  "accent": "#0f766e",
+  "accentSoft": "#f0fdfa",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "8a24a3326be1ea5670bec44c0472c90a4fc1968c8e49d62358c3a26b582284fa",
+    "site.js": "26a368969cb44dc81882aa6e185381051e225e098957e4df31f2d0d4d541c1cd",
+    "download.js": "bf42e1e594949207b00c3b18252c4e695ed0277023174698b208cedea2c1a6dd",
+    "style.css": "e08aa516695755d4378d8a67843fb65bbca44729a08509923f4e57b2fcf03d11"
+  }
+}

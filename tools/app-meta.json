@@ -1,0 +1,72 @@
+{
+  "slug": "de-mietminderung",
+  "region": "DE",
+  "modelFamily": "M18",
+  "defaultLang": "de",
+  "themeColor": "#0f766e",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "Germany Rent Reduction Calculator (§ 536 BGB, 2026)",
+  "displayNameZh": "德國租屋瑕疵減租試算（§ 536 BGB，2026）",
+  "shortName": "Mietminderung DE",
+  "descriptionEn": "Calculate Germany statutory residential rent reduction (Mietminderung) under § 536 & § 536c BGB offline: Bruttowarmmiete base (BGH VIII ZR 225/03), exact 28/29/30/31-day proration, payable rent, § 536 Abs. 1a 3-month energetic modernization bar, and § 536c notice check.",
+  "langs": ["de", "en", "zh-TW"],
+  "presets": {
+    "mold20": {
+      "bruttowarmmieteEur": "1000.00",
+      "reductionPct": "20",
+      "affectedDays": "30",
+      "daysInMonth": "30",
+      "defectReported": "true",
+      "isEnergeticModernizationWithin3m": "false"
+    },
+    "halfMonth50": {
+      "bruttowarmmieteEur": "1200.00",
+      "reductionPct": "50",
+      "affectedDays": "15",
+      "daysInMonth": "30",
+      "defectReported": "true",
+      "isEnergeticModernizationWithin3m": "false"
+    },
+    "heating100": {
+      "bruttowarmmieteEur": "1500.00",
+      "reductionPct": "100",
+      "affectedDays": "31",
+      "daysInMonth": "31",
+      "defectReported": "true",
+      "isEnergeticModernizationWithin3m": "false"
+    },
+    "modBar3m": {
+      "bruttowarmmieteEur": "1000.00",
+      "reductionPct": "20",
+      "affectedDays": "30",
+      "daysInMonth": "30",
+      "defectReported": "true",
+      "isEnergeticModernizationWithin3m": "true"
+    }
+  },
+  "directoryNames": {
+    "en": "Rent Defect Notice (DE)",
+    "zh-TW": "德國租屋瑕疵減租信 (DE)",
+    "zh-CN": "德国租房瑕疵减租信 (DE)",
+    "ja": "ドイツ家賃減額通知 (DE)",
+    "ko": "독일 임대료 감액 통지 (DE)",
+    "es": "Aviso de Defectos Alquiler (DE)",
+    "pt": "Aviso de Defeitos Aluguel (DE)",
+    "fr": "Avis de Défaut Loyer (DE)",
+    "de": "Mängelanzeige & Mietminderung",
+    "it": "Avviso Difetti Affitto (DE)",
+    "ru": "Снижение аренды в Германии (DE)",
+    "tr": "Almanya Kira İndirimi Bildirimi",
+    "ar": "إشعار خفض الإيجار بألمانيا (DE)",
+    "hi": "जर्मनी किराया कटौती पत्र (DE)",
+    "bn": "জার্মানি ভাড়া হ্রাস নোটিশ (DE)",
+    "id": "Surat Potong Sewa Jerman (DE)",
+    "vi": "Thông báo giảm tiền thuê (DE)",
+    "th": "แจ้งลดค่าเช่าเยอรมนี (DE)"
+  },
+  "lawScopeZh": "德國住宅租賃瑕疵減租（BGB § 536 Bruttowarmmiete 基準、§ 536 Abs. 1a 節能整修 3 個月除外、§ 536c 瑕疵通知義務、28/29/30/31 日按日比例減免與應付租金）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "德國 § 536 BGB 租屋減租 2026 即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（減租金額、應付租金、日減金額）與完整明細",
+  "phoneReasonZh": "行動裝置快速試算德國租屋瑕疵按日減租金額、應付租金與法定排除條件",
+  "desktopReasonZh": "桌面瀏覽器核對德國 BGB §§ 536, 536c 法條依據、按日折算明細與列印存檔"
+}

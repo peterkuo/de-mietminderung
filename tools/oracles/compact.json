@@ -1,0 +1,145 @@
+{
+  "appId": "de-mietminderung",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "bruttowarmmieteEur": "1000.00",
+    "reductionPct": "20",
+    "affectedDays": "30",
+    "daysInMonth": "30",
+    "defectReported": "true",
+    "isEnergeticModernizationWithin3m": "false"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": null,
+      "grouped": [
+        "1,000.00",
+        null
+      ],
+      "min": "1",
+      "max": "5000000",
+      "extra": [
+        ["0.01", 1],
+        ["1000", 100000],
+        ["1000.00", 100000],
+        ["1234.56", 123456],
+        ["-1.00", null],
+        ["1000.123", null]
+      ],
+      "basis": "DE-EUR-BRUTTOWARMMIETE: Strict positive EUR gross rent parser (0.01..50000.00, 2 decimal places / cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "bruttowarmmieteField": {
+        "field": "bruttowarmmieteEur",
+        "outputId": "reductionEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["1200.00", 24000],
+        "cases": [["", null], ["0.00", null], ["-50.00", null], ["50000.01", null], ["1,000.00", null], ["1000.123", null]],
+        "basis": "Monthly Bruttowarmmiete in EUR (0.01..50000.00, ungrouped, <=2dp)"
+      },
+      "reductionPctField": {
+        "field": "reductionPct",
+        "outputId": "reductionEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["50", 50000],
+        "cases": [["", null], ["-1", null], ["101", null], ["20.5", null]],
+        "basis": "Applicable rent reduction percentage (integer 0..100)"
+      },
+      "affectedDaysField": {
+        "field": "affectedDays",
+        "outputId": "reductionEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["15", 10000],
+        "cases": [["", null], ["-1", null], ["31", null], ["32", null], ["15.5", null]],
+        "basis": "Days affected in billing month (integer 0..daysInMonth; 31 rejected when default daysInMonth=30)"
+      },
+      "daysInMonthField": {
+        "field": "daysInMonth",
+        "outputId": "reductionEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["31", 19355],
+        "cases": [["", null], ["27", null], ["32", null], ["30.5", null]],
+        "basis": "Calendar days in affected month (integer 28..31)"
+      },
+      "defectReportedField": {
+        "field": "defectReported",
+        "outputId": "reductionEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["false", 0],
+        "cases": [["", null], ["yes", null], ["1", null]],
+        "basis": "§ 536c BGB prompt defect notice enum (true / false)"
+      },
+      "energeticModField": {
+        "field": "isEnergeticModernizationWithin3m",
+        "outputId": "reductionEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["true", 0],
+        "cases": [["", null], ["no", null], ["0", null]],
+        "basis": "§ 536 Abs. 1a BGB 3-month energetic modernization exclusion enum (false / true)"
+      }
+    },
+    "boundaries": {
+      "zeroToOnePct": {
+        "field": "reductionPct",
+        "outputId": "reductionEur",
+        "evaluationDate": "2026-06-01",
+        "before": ["0", 0],
+        "at": ["1", 1000],
+        "after": ["2", 2000],
+        "basis": "Lower percentage boundary on €1,000 Bruttowarmmiete (30/30 days): 0% -> €0.00, 1% -> €10.00, 2% -> €20.00"
+      },
+      "zeroToOneAffectedDay": {
+        "field": "affectedDays",
+        "outputId": "reductionEur",
+        "evaluationDate": "2026-06-01",
+        "before": ["0", 0],
+        "at": ["1", 667],
+        "after": ["2", 1333],
+        "basis": "Lower affected-day boundary on €1,000 × 20% / 30d: 0d -> €0.00, 1d -> €6.67, 2d -> €13.33"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1: €1,000 Bruttowarmmiete, 20%, 30/30 days -> reduction €200.00, payable €800.00", {}, {"fullMonthReductionEur": 20000, "dailyReductionEur": 667, "reductionEur": 20000, "payableRentEur": 80000, "effectiveMonthlyPctBps": 2000, "isStatutorilyBarred": false, "barReasonCode": 0}, "1000*0.20*(30/30)=200.00; payable=800.00; daily=200/30=6.67"],
+    ["O02", "LAW-SPEC Case 2: €1,200 Bruttowarmmiete, 50%, 15/30 days -> reduction €300.00, payable €900.00", {"bruttowarmmieteEur": "1200.00", "reductionPct": "50", "affectedDays": "15", "daysInMonth": "30"}, {"fullMonthReductionEur": 60000, "dailyReductionEur": 2000, "reductionEur": 30000, "payableRentEur": 90000, "effectiveMonthlyPctBps": 2500, "isStatutorilyBarred": false, "barReasonCode": 0}, "1200*0.50*(15/30)=300.00; payable=900.00; eff=25.00%"],
+    ["O03", "LAW-SPEC Case 3: €1,500 Bruttowarmmiete, 100% heating failure, 30/30 -> reduction €1,500.00, payable €0.00", {"bruttowarmmieteEur": "1500.00", "reductionPct": "100", "affectedDays": "30", "daysInMonth": "30"}, {"fullMonthReductionEur": 150000, "dailyReductionEur": 5000, "reductionEur": 150000, "payableRentEur": 0, "effectiveMonthlyPctBps": 10000, "isStatutorilyBarred": false, "barReasonCode": 0}, "1500*1.00*(30/30)=1500.00; payable=0.00; eff=100.00%"],
+    ["O04", "LAW-SPEC Case 4: § 536 Abs. 1a energetic modernization <=3m bars reduction -> €0.00", {"isEnergeticModernizationWithin3m": "true"}, {"fullMonthReductionEur": 0, "dailyReductionEur": 0, "reductionEur": 0, "payableRentEur": 100000, "effectiveMonthlyPctBps": 0, "isStatutorilyBarred": true, "barReasonCode": 2}, "§ 536 Abs. 1a BGB bars reduction -> 0.00; payable=1000.00; barReasonCode=2"],
+    ["O05", "LAW-SPEC Case 5: § 536c BGB defect not reported forfeits reduction -> €0.00", {"defectReported": "false"}, {"fullMonthReductionEur": 0, "dailyReductionEur": 0, "reductionEur": 0, "payableRentEur": 100000, "effectiveMonthlyPctBps": 0, "isStatutorilyBarred": true, "barReasonCode": 1}, "§ 536c BGB forfeits reduction -> 0.00; payable=1000.00; barReasonCode=1"],
+    ["O06", "BOTH BARS: Defect not reported AND energetic modernization <=3m -> €0.00, barReasonCode=3", {"defectReported": "false", "isEnergeticModernizationWithin3m": "true"}, {"fullMonthReductionEur": 0, "dailyReductionEur": 0, "reductionEur": 0, "payableRentEur": 100000, "effectiveMonthlyPctBps": 0, "isStatutorilyBarred": true, "barReasonCode": 3}, "Both § 536c and § 536 Abs. 1a apply -> barReasonCode=3"],
+    ["O07", "31-DAY FULL MONTH (Jan): €1,500, 100%, 31/31 -> reduction €1,500.00, payable €0.00", {"bruttowarmmieteEur": "1500.00", "reductionPct": "100", "affectedDays": "31", "daysInMonth": "31"}, {"fullMonthReductionEur": 150000, "dailyReductionEur": 4839, "reductionEur": 150000, "payableRentEur": 0, "effectiveMonthlyPctBps": 10000, "isStatutorilyBarred": false, "barReasonCode": 0}, "1500*1.00*(31/31)=1500.00; daily=1500/31=48.387->48.39"],
+    ["O08", "31-DAY PARTIAL MONTH (Jan): €1,000, 20%, 15/31 -> reduction €96.77, payable €903.23", {"bruttowarmmieteEur": "1000.00", "reductionPct": "20", "affectedDays": "15", "daysInMonth": "31"}, {"fullMonthReductionEur": 20000, "dailyReductionEur": 645, "reductionEur": 9677, "payableRentEur": 90323, "effectiveMonthlyPctBps": 968, "isStatutorilyBarred": false, "barReasonCode": 0}, "100000*300/3100=9677.419->9677; payable=90323; 9677/100000=9.677%->968bps"],
+    ["O09", "31-DAY EXACT DIVISIBLE: €1,550, 20%, 10/31 -> reduction €100.00, payable €1,450.00", {"bruttowarmmieteEur": "1550.00", "reductionPct": "20", "affectedDays": "10", "daysInMonth": "31"}, {"fullMonthReductionEur": 31000, "dailyReductionEur": 1000, "reductionEur": 10000, "payableRentEur": 145000, "effectiveMonthlyPctBps": 645, "isStatutorilyBarred": false, "barReasonCode": 0}, "1550*0.20*(10/31)=100.00; daily=10.00; 100/1550=6.4516%->645bps"],
+    ["O10", "31-DAY 30/31 AFFECTED: €1,000, 20%, 30/31 -> reduction €193.55, payable €806.45", {"affectedDays": "30", "daysInMonth": "31"}, {"fullMonthReductionEur": 20000, "dailyReductionEur": 645, "reductionEur": 19355, "payableRentEur": 80645, "effectiveMonthlyPctBps": 1936, "isStatutorilyBarred": false, "barReasonCode": 0}, "100000*600/3100=19354.838->19355; 19355/100000=19.355%->1936bps"],
+    ["O11", "28-DAY FEB FULL MONTH: €1,000, 20%, 28/28 -> reduction €200.00, payable €800.00", {"affectedDays": "28", "daysInMonth": "28"}, {"fullMonthReductionEur": 20000, "dailyReductionEur": 714, "reductionEur": 20000, "payableRentEur": 80000, "effectiveMonthlyPctBps": 2000, "isStatutorilyBarred": false, "barReasonCode": 0}, "1000*0.20*(28/28)=200.00; daily=200/28=7.1428->7.14"],
+    ["O12", "28-DAY FEB HALF MONTH: €1,000, 20%, 14/28 -> reduction €100.00, payable €900.00", {"affectedDays": "14", "daysInMonth": "28"}, {"fullMonthReductionEur": 20000, "dailyReductionEur": 714, "reductionEur": 10000, "payableRentEur": 90000, "effectiveMonthlyPctBps": 1000, "isStatutorilyBarred": false, "barReasonCode": 0}, "1000*0.20*(14/28)=100.00; payable=900.00; eff=10.00%"],
+    ["O13", "28-DAY FEB 7/28 (1 WEEK): €1,400, 30%, 7/28 -> reduction €105.00, payable €1,295.00", {"bruttowarmmieteEur": "1400.00", "reductionPct": "30", "affectedDays": "7", "daysInMonth": "28"}, {"fullMonthReductionEur": 42000, "dailyReductionEur": 1500, "reductionEur": 10500, "payableRentEur": 129500, "effectiveMonthlyPctBps": 750, "isStatutorilyBarred": false, "barReasonCode": 0}, "1400*0.30*(7/28)=105.00; daily=15.00; eff=7.50%"],
+    ["O14", "29-DAY LEAP FEB FULL MONTH: €1,000, 20%, 29/29 -> reduction €200.00, payable €800.00", {"affectedDays": "29", "daysInMonth": "29"}, {"fullMonthReductionEur": 20000, "dailyReductionEur": 690, "reductionEur": 20000, "payableRentEur": 80000, "effectiveMonthlyPctBps": 2000, "isStatutorilyBarred": false, "barReasonCode": 0}, "1000*0.20*(29/29)=200.00; daily=200/29=6.8965->6.90"],
+    ["O15", "29-DAY LEAP FEB EXACT: €1,160, 25%, 10/29 -> reduction €100.00, payable €1,060.00", {"bruttowarmmieteEur": "1160.00", "reductionPct": "25", "affectedDays": "10", "daysInMonth": "29"}, {"fullMonthReductionEur": 29000, "dailyReductionEur": 1000, "reductionEur": 10000, "payableRentEur": 106000, "effectiveMonthlyPctBps": 862, "isStatutorilyBarred": false, "barReasonCode": 0}, "1160*0.25*(10/29)=100.00; daily=10.00; 100/1160=8.6207%->862bps"],
+    ["O16", "29-DAY LEAP FEB ROUNDING: €950, 15%, 12/29 -> reduction €58.97, payable €891.03", {"bruttowarmmieteEur": "950.00", "reductionPct": "15", "affectedDays": "12", "daysInMonth": "29"}, {"fullMonthReductionEur": 14250, "dailyReductionEur": 491, "reductionEur": 5897, "payableRentEur": 89103, "effectiveMonthlyPctBps": 621, "isStatutorilyBarred": false, "barReasonCode": 0}, "95000*180/2900=5896.5517->5897; payable=89103; 5897/95000=6.2073%->621bps"],
+    ["O17", "ZERO PERCENT: €1,000, 0%, 30/30 -> reduction €0.00, payable €1,000.00", {"reductionPct": "0"}, {"fullMonthReductionEur": 0, "dailyReductionEur": 0, "reductionEur": 0, "payableRentEur": 100000, "effectiveMonthlyPctBps": 0, "isStatutorilyBarred": false, "barReasonCode": 0}, "0% reduction -> 0.00; payable=1000.00"],
+    ["O18", "ZERO AFFECTED DAYS: €1,000, 20%, 0/30 -> reduction €0.00, payable €1,000.00", {"affectedDays": "0"}, {"fullMonthReductionEur": 20000, "dailyReductionEur": 667, "reductionEur": 0, "payableRentEur": 100000, "effectiveMonthlyPctBps": 0, "isStatutorilyBarred": false, "barReasonCode": 0}, "0 affected days -> 0.00; fullMonth still 200.00"],
+    ["O19", "1 DAY AFFECTED (30d): €1,000, 20%, 1/30 -> reduction €6.67, payable €993.33", {"affectedDays": "1"}, {"fullMonthReductionEur": 20000, "dailyReductionEur": 667, "reductionEur": 667, "payableRentEur": 99333, "effectiveMonthlyPctBps": 67, "isStatutorilyBarred": false, "barReasonCode": 0}, "20000/30=666.666->667; payable=99333; 667/100000=0.667%->67bps"],
+    ["O20", "1 DAY AFFECTED (31d): €1,240, 25%, 1/31 -> reduction €10.00, payable €1,230.00", {"bruttowarmmieteEur": "1240.00", "reductionPct": "25", "affectedDays": "1", "daysInMonth": "31"}, {"fullMonthReductionEur": 31000, "dailyReductionEur": 1000, "reductionEur": 1000, "payableRentEur": 123000, "effectiveMonthlyPctBps": 81, "isStatutorilyBarred": false, "barReasonCode": 0}, "1240*0.25*(1/31)=10.00; 10/1240=0.80645%->81bps"],
+    ["O21", "HALF-UP ROUNDING EXACT .5 CENT: €100.00, 5%, 1/28 -> 17.857->18c; €33.33, 50%, 30/30 -> €16.67", {"bruttowarmmieteEur": "33.33", "reductionPct": "50", "affectedDays": "30", "daysInMonth": "30"}, {"fullMonthReductionEur": 1667, "dailyReductionEur": 56, "reductionEur": 1667, "payableRentEur": 1666, "effectiveMonthlyPctBps": 5002, "isStatutorilyBarred": false, "barReasonCode": 0}, "3333*50/100=1666.5 -> HALF_UP 1667c (€16.67); payable=1666c (€16.66)"],
+    ["O22", "CUSTOM PCT 1% ON €1,000 (30/30): €10.00 reduction", {"reductionPct": "1"}, {"fullMonthReductionEur": 1000, "dailyReductionEur": 33, "reductionEur": 1000, "payableRentEur": 99000, "effectiveMonthlyPctBps": 100, "isStatutorilyBarred": false, "barReasonCode": 0}, "1000*0.01=10.00; daily=10/30=0.333->0.33"],
+    ["O23", "CUSTOM PCT 3% INTERCOM: €850.50, 3%, 30/30 -> €25.52 reduction, €824.98 payable", {"bruttowarmmieteEur": "850.50", "reductionPct": "3", "affectedDays": "30", "daysInMonth": "30"}, {"fullMonthReductionEur": 2552, "dailyReductionEur": 85, "reductionEur": 2552, "payableRentEur": 82498, "effectiveMonthlyPctBps": 300, "isStatutorilyBarred": false, "barReasonCode": 0}, "85050*3/100=2551.5 -> HALF_UP 2552c (€25.52); payable=82498c"],
+    ["O24", "CUSTOM PCT 7% ELEVATOR: €1,350.00, 7%, 18/31 -> €54.87 reduction", {"bruttowarmmieteEur": "1350.00", "reductionPct": "7", "affectedDays": "18", "daysInMonth": "31"}, {"fullMonthReductionEur": 9450, "dailyReductionEur": 305, "reductionEur": 5487, "payableRentEur": 129513, "effectiveMonthlyPctBps": 406, "isStatutorilyBarred": false, "barReasonCode": 0}, "135000*126/3100=5487.096->5487; payable=129513; 5487/135000=4.064%->406bps"],
+    ["O25", "CUSTOM PCT 12% NOISE: €1,800.00, 12%, 20/30 -> €144.00 reduction", {"bruttowarmmieteEur": "1800.00", "reductionPct": "12", "affectedDays": "20", "daysInMonth": "30"}, {"fullMonthReductionEur": 21600, "dailyReductionEur": 720, "reductionEur": 14400, "payableRentEur": 165600, "effectiveMonthlyPctBps": 800, "isStatutorilyBarred": false, "barReasonCode": 0}, "1800*0.12*(20/30)=144.00; payable=1656.00; eff=8.00%"],
+    ["O26", "CUSTOM PCT 35% WATER LEAK: €2,150.75, 35%, 12/30 -> €301.11 reduction", {"bruttowarmmieteEur": "2150.75", "reductionPct": "35", "affectedDays": "12", "daysInMonth": "30"}, {"fullMonthReductionEur": 75276, "dailyReductionEur": 2509, "reductionEur": 30111, "payableRentEur": 184964, "effectiveMonthlyPctBps": 1400, "isStatutorilyBarred": false, "barReasonCode": 0}, "215075*420/3000=30110.5 -> HALF_UP 30111c (€301.11); payable=184964c"],
+    ["O27", "CUSTOM PCT 75% HEATING PARTIAL: €1,600.00, 75%, 5/31 -> €193.55 reduction", {"bruttowarmmieteEur": "1600.00", "reductionPct": "75", "affectedDays": "5", "daysInMonth": "31"}, {"fullMonthReductionEur": 120000, "dailyReductionEur": 3871, "reductionEur": 19355, "payableRentEur": 140645, "effectiveMonthlyPctBps": 1210, "isStatutorilyBarred": false, "barReasonCode": 0}, "160000*375/3100=19354.838->19355; payable=140645; 19355/160000=12.0968%->1210bps"],
+    ["O28", "BAR OVERRIDES 100% HEATING FAILURE: § 536c defectReported=false -> €0.00", {"bruttowarmmieteEur": "1500.00", "reductionPct": "100", "affectedDays": "31", "daysInMonth": "31", "defectReported": "false"}, {"fullMonthReductionEur": 0, "dailyReductionEur": 0, "reductionEur": 0, "payableRentEur": 150000, "effectiveMonthlyPctBps": 0, "isStatutorilyBarred": true, "barReasonCode": 1}, "100% defect forfeited when unreported under § 536c BGB"],
+    ["O29", "BAR OVERRIDES 50% MOD: § 536 Abs. 1a energetic mod <=3m -> €0.00", {"bruttowarmmieteEur": "1200.00", "reductionPct": "50", "affectedDays": "15", "daysInMonth": "30", "isEnergeticModernizationWithin3m": "true"}, {"fullMonthReductionEur": 0, "dailyReductionEur": 0, "reductionEur": 0, "payableRentEur": 120000, "effectiveMonthlyPctBps": 0, "isStatutorilyBarred": true, "barReasonCode": 2}, "Energetic modernization within 3 months excludes 50% reduction"],
+    ["O30", "MIN RENT BOUNDARY: €0.01 Bruttowarmmiete, 100%, 30/30 -> €0.01 reduction, €0.00 payable", {"bruttowarmmieteEur": "0.01", "reductionPct": "100", "affectedDays": "30", "daysInMonth": "30"}, {"fullMonthReductionEur": 1, "dailyReductionEur": 0, "reductionEur": 1, "payableRentEur": 0, "effectiveMonthlyPctBps": 10000, "isStatutorilyBarred": false, "barReasonCode": 0}, "0.01*1.00=0.01; daily=0.01/30=0.0003->0.00; payable=0.00"],
+    ["O31", "MAX RENT BOUNDARY: €50,000.00 Bruttowarmmiete, 20%, 30/30 -> €10,000.00 reduction, €40,000.00 payable", {"bruttowarmmieteEur": "50000.00", "reductionPct": "20", "affectedDays": "30", "daysInMonth": "30"}, {"fullMonthReductionEur": 1000000, "dailyReductionEur": 33333, "reductionEur": 1000000, "payableRentEur": 4000000, "effectiveMonthlyPctBps": 2000, "isStatutorilyBarred": false, "barReasonCode": 0}, "50000*0.20=10000.00; payable=40000.00"],
+    ["O32", "MAX RENT 100%: €50,000.00, 100%, 31/31 -> €50,000.00 reduction, €0.00 payable", {"bruttowarmmieteEur": "50000.00", "reductionPct": "100", "affectedDays": "31", "daysInMonth": "31"}, {"fullMonthReductionEur": 5000000, "dailyReductionEur": 161290, "reductionEur": 5000000, "payableRentEur": 0, "effectiveMonthlyPctBps": 10000, "isStatutorilyBarred": false, "barReasonCode": 0}, "50000*1.00=50000.00; daily=50000/31=1612.903->1612.90"],
+    ["O33", "WINDOW START 2026-01-01: Default €1,000, 20%, 30/30", {}, {"fullMonthReductionEur": 20000, "reductionEur": 20000, "payableRentEur": 80000, "effectiveMonthlyPctBps": 2000, "isStatutorilyBarred": false, "barReasonCode": 0}, "Active law window start 2026-01-01", "2026-01-01", "boundary"],
+    ["O34", "WINDOW END 2026-12-31: Default €1,000, 20%, 30/30", {}, {"fullMonthReductionEur": 20000, "reductionEur": 20000, "payableRentEur": 80000, "effectiveMonthlyPctBps": 2000, "isStatutorilyBarred": false, "barReasonCode": 0}, "Active law window end 2026-12-31", "2026-12-31", "boundary"]
+  ]
+}
