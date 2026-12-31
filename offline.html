@@ -10,7 +10,7 @@
   <meta property="og:title" content="Mietminderung Rechner (§ 536 BGB, 2026)">
   <meta property="og:description" content="Offline-Rechner für gesetzliche Mietminderung nach § 536 &amp; § 536c BGB auf Basis der Bruttowarmmiete mit taggenauer Abrechnung.">
   <title>Mietminderung Rechner (§ 536 BGB, 2026)</title>
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ygKk0kfOO4kMb8Lrw1f1tyJwpFjssZFhUEyEz9ff7rY=' 'sha256-hKnxmjBnnaTP9E+30aubn7K5nmrZy+NI08PaWbqyiXI=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-/uekRFN3NjWTIhVYRXH6WO/Wm53BsETQtJFbs4nmrqY=' 'sha256-5TEYYAUlkWpN6SR8I2CgqsEd6+T2+25FhZdFpIRIL/s=' 'sha256-OdyXVbj3lUHD5Bw7KkoJdYVGnhgM+SR9mre5gnB0Iy8='; style-src 'sha256-5RGb6gBhC+FFCkJSYEb7uCRN55gypUnLMYlbwQWkcdw='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2nZo/F03oOyroxZzVbhkbNLxnE6PJE+xiRUr5cMzcX4=' 'sha256-3Wdh9Iy0lE0KgLF80OJOHuHBUMw1yPNhF5RTgaA2Ixo=' 'sha256-U7ua/l4b+vHYZNe3eYLVJKaG3QQRcmJ9ae159QWpm/A=' 'sha256-kbJT3jS6JZfoYqIceQNxvaJZbDXIPieonQOqI9PDEHU=' 'sha256-/uekRFN3NjWTIhVYRXH6WO/Wm53BsETQtJFbs4nmrqY=' 'sha256-5TEYYAUlkWpN6SR8I2CgqsEd6+T2+25FhZdFpIRIL/s=' 'sha256-CTeEgz0u/C7ppB0aaJA/K6DLiZKix+pC3lw1PMfxBRE='; style-src 'sha256-5RGb6gBhC+FFCkJSYEb7uCRN55gypUnLMYlbwQWkcdw='; img-src 'self' data:; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="robots" content="noindex">
   <style>
 :root {
@@ -635,9 +635,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <p data-text="fixedVersion"></p>
-  </dialog>
+    <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
+</dialog>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
@@ -741,7 +742,8 @@ const messages = {
     clearCorruptOnly: 'Nur Speicher löschen',
     resetInputsToo: 'Speicher & Eingaben zurücksetzen',
     clearFailedNotice: 'Browser-Speicher konnte nicht gelöscht werden.',
-    retryClear: 'Erneut versuchen'
+    retryClear: 'Erneut versuchen',
+    shareApp: "Diese App teilen"
   },
   en: {
     title: 'Germany Rent Reduction Calculator (§ 536 BGB, 2026)',
@@ -841,7 +843,8 @@ const messages = {
     clearCorruptOnly: 'Clear saved data only',
     resetInputsToo: 'Clear & reset inputs',
     clearFailedNotice: 'Could not clear browser storage.',
-    retryClear: 'Retry clear'
+    retryClear: 'Retry clear',
+    shareApp: "Share this app"
   },
   'zh-TW': {
     title: '德國租屋瑕疵減租試算（§ 536 BGB，2026）',
@@ -941,7 +944,8 @@ const messages = {
     clearCorruptOnly: '僅清除儲存資料',
     resetInputsToo: '清除並重設輸入',
     clearFailedNotice: '無法清除瀏覽器儲存資料。',
-    retryClear: '重試清除'
+    retryClear: '重試清除',
+    shareApp: "分享這個 App"
   }
 };
 
@@ -8423,6 +8427,20 @@ function mountCalculatorWorkbench(config) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
 })();
 </script>
 </body>
